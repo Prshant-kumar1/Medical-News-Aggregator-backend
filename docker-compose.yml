@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: medical_news_db
+    environment:
+      POSTGRES_USER: medical_news_user
+      POSTGRES_PASSWORD: medical_news_password
+      POSTGRES_DB: medical_news_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
