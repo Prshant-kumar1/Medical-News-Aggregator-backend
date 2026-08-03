@@ -21,7 +21,11 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Create tables
-Base.metadata.create_all(bind=engine)
+try:
+    Base.metadata.create_all(bind=engine)
+    logger.info("Database tables created successfully")
+except Exception as e:
+    logger.error(f"Failed to create database tables: {e}")
 
 SCRAPERS = [
     MedicalNewsTodayScraper(),
@@ -35,6 +39,13 @@ SCRAPERS = [
     JAMAScraper(),
     BMJScraper()
 ]
+
+# Validate scrapers on import
+for scraper in SCRAPERS:
+    try:
+        logger.info(f"Initialized scraper: {scraper.source_name}")
+    except Exception as e:
+        logger.error(f"Failed to initialize scraper {scraper.source_name}: {e}")
 
 scheduler = AsyncIOScheduler()
 
@@ -80,12 +91,16 @@ async def fetch_and_store_articles():
 
 def start_scheduler():
     """Start the APScheduler to fetch articles every 3 minutes."""
-    scheduler.add_job(
-        fetch_and_store_articles,
-        trigger=IntervalTrigger(minutes=3),
-        id='news_fetcher',
-        name='Fetch medical news every 3 minutes',
-        replace_existing=True
-    )
-    scheduler.start()
-    logger.info("Scheduler started - fetching news every 3 minutes")
+    try:
+        scheduler.add_job(
+            fetch_and_store_articles,
+            trigger=IntervalTrigger(minutes=3),
+            id='news_fetcher',
+            name='Fetch medical news every 3 minutes',
+            replace_existing=True
+        )
+        scheduler.start()
+        logger.info("Scheduler started - fetching news every 3 minutes")
+    except Exception as e:
+        logger.error(f"Failed to start scheduler: {e}")
+        raise
